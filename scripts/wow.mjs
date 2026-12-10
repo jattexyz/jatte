@@ -1,5 +1,5 @@
-// "wow /14" for the home page. The visual study's detector (D:\Claude\pons-data\visual.cjs) is not on this machine,
-// so the checks are re-implemented here with the same names and weights as 2026-12-08-once/scripts/wow.mjs:
+// "wow /14" for the home page. The original visual-study detector is not part of this repo,
+// so the checks are re-implemented here with the same names and weights:
 // canvas >= 40% of the first screen 3 (any WebGL 1), ScrollTrigger 2 (GSAP only 1), and 1 each for smooth scroll,
 // h1 >= 96px, custom cursor, split text, video, page transitions, blend or clip-path, sticky. Max 13 measurable of 14.
 // Viewport 1280x720, 6 s wait, like the study.  node scripts/wow.mjs   (needs `npm start`)
