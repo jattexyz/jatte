@@ -1,0 +1,27 @@
+<!-- title: Gap history: Jatte -->
+<!-- desc: How each Robinhood stock token gap ended at the open: counts of gaps that closed and gaps that ran, from Jatte's own 5 minute snapshots. -->
+<!-- js: history -->
+<!-- class: shell -->
+<!-- top: Gap history -->
+<main id="main">
+  <div class="shell-wrap">
+    <header class="page-head">
+      <h1>Gap <em>history</em></h1>
+      <p data-h="since">Jatte snapshots every pool, close and perp mark every 5 minutes and, after each 09:30 New York open, checks whether the open sided with the close (the gap closed) or with the pool (the gap ran). Only its own snapshots count; nothing is back-filled.</p>
+    </header>
+    <div class="hist-stats" data-h="stats"></div>
+    <section style="padding:56px 0 20px">
+      <h2 style="font-size:clamp(34px,3.6vw,52px)">Gap since collecting <em>began</em></h2>
+      <p class="note" style="margin-top:10px" data-h="sparkNote">Pool vs last close, bps, every snapshot. One line per stock.</p>
+      <div class="spark" data-h="spark"></div>
+    </section>
+    <section style="padding:40px 0 90px">
+      <h2 style="font-size:clamp(34px,3.6vw,52px)">Opens <em>scored</em></h2>
+      <p class="note" style="margin-top:10px">Closed = the open landed nearer the last close than half way to the pool's pre-open price. Ran = it landed at least half way to the pool price, or past it. Flat = the pre-open gap was under 10 bps.</p>
+      <div class="tbl-wrap" style="margin-top:22px">
+        <table class="board" aria-label="Scored opens"><thead><tr><th scope="col">Stock</th><th scope="col">Open (UTC)</th><th scope="col">Last close</th><th scope="col">Pool pre-open</th><th scope="col">Open print</th><th scope="col">Pre-open gap</th><th scope="col">Open vs close</th><th scope="col">Result</th></tr></thead>
+        <tbody data-h="rows"><tr><td colspan="8" class="empty">No open scored yet.</td></tr></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>

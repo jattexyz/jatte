@@ -1,0 +1,23 @@
+<!-- title: Status: Jatte -->
+<!-- desc: Every data source behind Jatte, its last update and its last error. -->
+<!-- js: status -->
+<!-- class: shell -->
+<!-- top: Status -->
+<main id="main">
+  <div class="shell-wrap">
+    <header class="page-head">
+      <h1>Status</h1>
+      <p>Every number on Jatte comes from one of these sources. If a source is late, the board marks it rather than guessing.</p>
+    </header>
+    <div class="src-list" data-s="list"><p class="empty">Loading.</p></div>
+    <section style="padding:56px 0 30px">
+      <h2 style="font-size:clamp(32px,3.4vw,48px)">RPC and <em>chain</em></h2>
+      <div class="cards2" style="margin-top:22px" data-s="rpc"></div>
+    </section>
+    <section style="padding:30px 0 90px">
+      <h2 style="font-size:clamp(32px,3.4vw,48px)">Pools <em>considered</em></h2>
+      <p class="note" style="margin-top:10px">Every V3 USDG pool found through the factory for each token; the one with the cheapest $1,000 round trip is used.</p>
+      <div class="tbl-wrap" style="margin-top:20px"><table class="board"><thead><tr><th scope="col">Stock</th><th scope="col">Fee</th><th scope="col">Pool</th><th scope="col">USDG</th><th scope="col">Mid</th><th scope="col">Used</th></tr></thead><tbody data-s="pools"></tbody></table></div>
+    </section>
+  </div>
+</main>

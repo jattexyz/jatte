@@ -1,0 +1,114 @@
+<!-- title: The Gap Board: Jatte -->
+<!-- desc: A live desk for every Robinhood stock token with a pool: the gap to the last close, the perp mark, pool depth and a planner for the next open. -->
+<!-- js: app -->
+<!-- class: shell -->
+<!-- top: The Gap Board -->
+<main id="main" class="desk-main">
+  <h1 class="sr">The Gap Board</h1>
+  <section class="kpis" aria-label="The board right now" data-kpis>
+    <article class="kpi" data-kpi="up">
+      <h2 class="kpi-l">Widest above close</h2>
+      <p class="kpi-v"><b class="num-d" data-v>-</b><span class="kpi-u">bps</span></p>
+      <p class="kpi-n" data-n><span class="sk w60"></span></p>
+      <div class="kpi-s" data-s></div>
+    </article>
+    <article class="kpi" data-kpi="down">
+      <h2 class="kpi-l">Widest below close</h2>
+      <p class="kpi-v"><b class="num-d" data-v>-</b><span class="kpi-u">bps</span></p>
+      <p class="kpi-n" data-n><span class="sk w60"></span></p>
+      <div class="kpi-s" data-s></div>
+    </article>
+    <article class="kpi" data-kpi="median">
+      <h2 class="kpi-l">Median gap</h2>
+      <p class="kpi-v"><b class="num-d" data-v>-</b><span class="kpi-u">bps</span></p>
+      <p class="kpi-n" data-n><span class="sk w60"></span></p>
+      <div class="kpi-s" data-s></div>
+    </article>
+    <article class="kpi" data-kpi="depth">
+      <h2 class="kpi-l">USDG in the pools</h2>
+      <p class="kpi-v"><b class="num-d" data-v>-</b></p>
+      <p class="kpi-n" data-n><span class="sk w60"></span></p>
+      <div class="kpi-s" data-s></div>
+    </article>
+  </section>
+
+  <div class="desk-grid">
+    <div class="desk-centre">
+      <section class="map" aria-labelledby="map-h">
+        <header class="blk-head">
+          <h2 id="map-h">Gap <em>map</em></h2>
+          <p class="blk-meta" data-map-meta>Reading the chain.</p>
+        </header>
+        <div class="map-grid" data-map></div>
+        <div class="map-key" aria-label="Map key">
+          <span class="mk-scale"><i class="b-5"></i><i class="b-4"></i><i class="b-3"></i><i class="b-2"></i><i class="b-1"></i><i class="b-0"></i><i class="a-1"></i><i class="a-2"></i><i class="a-3"></i><i class="a-4"></i><i class="a-5"></i></span>
+          <span class="mk-lab"><span>-200 bps</span><span>below close</span><span>0</span><span>above close</span><span>+200 bps</span></span>
+          <span class="mk-x"><i class="hatch"></i>thin pool</span>
+        </div>
+        <div class="map-rest">
+          <p class="mr-l" data-rest-l>No Chainlink close yet</p>
+          <div class="mr-list" data-map-rest></div>
+        </div>
+      </section>
+
+      <section class="board-blk" aria-labelledby="board-h">
+        <header class="blk-head">
+          <h2 id="board-h">The Gap <em>Board</em></h2>
+          <div class="gb-tools">
+            <div class="filters" role="group" aria-label="Filter the board">
+              <button type="button" data-filter="all" aria-pressed="true">All <span data-count="all"></span></button>
+              <button type="button" data-filter="above" aria-pressed="false">Above close <span data-count="above"></span></button>
+              <button type="button" data-filter="below" aria-pressed="false">Below close <span data-count="below"></span></button>
+              <button type="button" data-filter="thin" aria-pressed="false">Thin pools <span data-count="thin"></span></button>
+            </div>
+            <div class="find"><label for="gb-find">Filter rows</label><input id="gb-find" type="search" autocomplete="off" spellcheck="false" data-find></div>
+          </div>
+        </header>
+        <div class="tbl-wrap">
+          <table class="gb gb-desk" aria-label="All stock tokens">
+            <thead data-board-head></thead>
+            <tbody data-board>
+              <tr class="sk-row"><th scope="row"><span class="sk chip-sk"></span><span class="sk w40"></span></th><td colspan="6"><span class="sk w100"></span></td></tr>
+              <tr class="sk-row"><th scope="row"><span class="sk chip-sk"></span><span class="sk w40"></span></th><td colspan="6"><span class="sk w100"></span></td></tr>
+              <tr class="sk-row"><th scope="row"><span class="sk chip-sk"></span><span class="sk w40"></span></th><td colspan="6"><span class="sk w100"></span></td></tr>
+              <tr class="sk-row"><th scope="row"><span class="sk chip-sk"></span><span class="sk w40"></span></th><td colspan="6"><span class="sk w100"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note gb-note" data-board-meta>Reading the chain. The plain list is at <a href="/feed">/feed</a>.</p>
+        <p class="note">Gap = pool mid vs last regular-session close (Chainlink). Since the close = the pool mid from Jatte's 5 minute snapshots against the dashed close. Pick a row for its chart, depth and history.</p>
+      </section>
+    </div>
+
+    <aside class="dock" id="planner" aria-label="Planner" data-dock>
+      <article class="plaque">
+        <div class="plaque-bar"><button type="button" class="dock-toggle" aria-expanded="true" aria-controls="plaque-body" data-dock-toggle><span>Planner.gap</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button><span data-p="when">-</span></div>
+        <div class="plaque-body" id="plaque-body">
+          <div class="field"><label for="p-sym">Stock</label><select id="p-sym" data-p="sym"></select></div>
+          <div class="field"><span class="lbl" id="side-l">Side</span>
+            <div class="seg" role="group" aria-labelledby="side-l"><button type="button" data-side="fade" aria-pressed="true">Fade the gap</button><button type="button" data-side="ride" aria-pressed="false">Ride the gap</button></div>
+            <p class="seg-help" data-p="sideHelp">-</p>
+          </div>
+          <div class="field"><label for="p-usd">Size, USD</label><input id="p-usd" type="number" inputmode="decimal" min="10" max="250000" step="50" value="1000" data-p="usd"></div>
+          <div class="result" aria-live="polite">
+            <span class="lbl">If the open lands at the close</span>
+            <b class="big" data-p="s1">-</b>
+            <small data-p="s1n">-</small>
+          </div>
+          <div class="res" data-p="res">
+            <div class="kv">Entry from the pool quote <b data-p="entry">-</b></div>
+            <div class="kv">Fee + impact in, out <b data-p="cost">-</b></div>
+            <div class="kv">Last close <b data-p="close">-</b></div>
+            <div class="kv">Perp mark <b data-p="mark">-</b></div>
+            <div class="kv">Break-even open <b data-p="be">-</b></div>
+            <div class="scn"><span>Open lands at the perp mark</span><b data-p="s2">-</b><small data-p="s2n">-</small></div>
+            <div class="scn"><span>Stress case</span><b data-p="s3">-</b><small data-p="s3n">-</small></div>
+          </div>
+          <p class="warn" data-p="thin" hidden></p>
+          <a class="btn btn-gold plaque-cta" data-p="swap" target="_blank" rel="noopener">Open the pool swap</a>
+          <p class="note">Opens the Uniswap app with the pair filled in; you sign in your own wallet. <a data-p="pool" target="_blank" rel="noopener">Pool on Blockscout</a>. Jatte never holds funds. Scenarios are arithmetic on today's quote, not forecasts.</p>
+        </div>
+      </article>
+    </aside>
+  </div>
+</main>

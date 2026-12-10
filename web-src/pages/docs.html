@@ -1,0 +1,84 @@
+<!-- title: Docs: how Jatte measures the gap -->
+<!-- desc: Sources, definitions and the API behind Jatte: pool quotes, Chainlink closes, Hyperliquid perps, the NYSE calendar and how opens are scored. -->
+<!-- js: site -->
+<!-- class: page -->
+<main id="main">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>How Jatte <em>measures</em></h1>
+      <p>Everything on the site is computed from three public sources and one calendar. This page lists each one, the exact definitions, and the JSON you can read yourself.</p>
+    </header>
+    <div class="doc">
+      <nav aria-label="On this page"><a href="#sources">Sources</a><a href="#pool">Pool price</a><a href="#close">Last close</a><a href="#perp">Perp mark</a><a href="#gap">The gap</a><a href="#session">Sessions</a><a href="#planner">Planner</a><a href="#history">History</a><a href="#api">API</a><a href="#limits">Limits</a></nav>
+      <article>
+        <h2 id="sources">Sources</h2>
+        <table>
+          <thead><tr><th>What</th><th>Where</th><th>How often</th></tr></thead>
+          <tbody>
+            <tr><td>Pool price and quotes</td><td>Uniswap V3 pools (USDG pairs) on Robinhood Chain, chain id 4663, factory <code>0x1f7d…2EfA</code></td><td>every 30 s</td></tr>
+            <tr><td>Last close</td><td>Chainlink stock feeds on Robinhood Chain (one per stock)</td><td>once per session, latest round every 60 s</td></tr>
+            <tr><td>Perp mark</td><td>Hyperliquid public info API, <code>metaAndAssetCtxs</code> on the builder-deployed dex <code>xyz</code></td><td>every 30 s</td></tr>
+            <tr><td>Session state</td><td>NYSE calendar 2026 and 2027 (holidays, early closes), computed in UTC</td><td>every read</td></tr>
+          </tbody>
+        </table>
+        <p>Chain reads go through Multicall3 and are read-only. The site's own <code>/rpc</code> path is a same-origin proxy that refuses anything but reads.</p>
+
+        <h2 id="stocks">Which stocks</h2>
+        <p>Every Robinhood stock token with a live USDG pool on Robinhood Chain. The list comes from the chain itself: every token paired with USDG in a V3 pool whose contract code is the Robinhood stock-token proxy, kept when one of its USDG pools holds liquidity. A stock without a Chainlink close feed on Robinhood Chain is still listed with its pool, shows <b>-</b> for the close and the note <b>no close feed</b>, and gets no gap, no tag and no plan. Jatte never fills in a close from anywhere else.</p>
+
+        <h2 id="pool">Pool price</h2>
+        <p>For each stock token Jatte asks the V3 factory for every USDG pool (fee tiers 0.01%, 0.05%, 0.3%, 1%), reads them all, and uses the one with the cheapest $1,000 round trip. The pool price is the mid from <code>slot0</code>. Quotes walk the pool's real initialized ticks with the same math the pool contract runs, so a $1,000 quote includes fee and price impact. A pool is flagged <b>thin</b> when either $1,000 swap moves the price more than 75 bps beyond the fee, cannot fill, or the pool holds under $5,000 of USDG.</p>
+
+        <h2 id="close">Last close</h2>
+        <p>The close of the last regular session (16:00 New York, 13:00 on early-close days) is the Chainlink feed round with the latest <code>updatedAt</code> at or before that time, found by binary search over round ids. Every close on the site shows its round time. A round older than 8 hours before the close is treated as missing, and that stock shows no gap.</p>
+        <p>Checked on 10 Dec 2026: Hyperliquid's oracle price for the stock perps keeps moving after the close (TSLA 353.44 to 353.40 within 45 s at 00:12 UTC), so it is not used as a close. Its <code>prevDayPx</code> is a rolling 24 hour price, also not a close.</p>
+
+        <h2 id="perp">Perp mark</h2>
+        <p>The mark price of the matching perp on Hyperliquid's <code>xyz</code> dex (<code>xyz:TSLA</code> and so on), where one exists. Stocks without a matching perp (SPY, for one: the S&amp;P 500 perp tracks the index level, not the ETF) show <b>no perp</b>.</p>
+
+        <h2 id="gap">The gap</h2>
+        <pre>gap_bps      = (pool_mid / last_close - 1) * 10000
+perp_gap_bps = (perp_mark / last_close - 1) * 10000
+pool_vs_perp = (pool_mid / perp_mark - 1) * 10000</pre>
+        <p>Tags: <b>Ride</b> when the perp sits on the same side of the close as the pool and at least half as far; <b>Fade</b> when it does not, or there is no perp. Gaps under 25 bps get no tag.</p>
+
+        <h2 id="session">Sessions</h2>
+        <p>States, all in UTC: open (09:30 to 16:00 New York), pre-market (from 04:00), after-hours (to 20:00), overnight, weekend, holiday. Daylight saving moves the UTC times by an hour; the server computes them from the New York zone for each date.</p>
+
+        <h2 id="planner">Planner</h2>
+        <p>A plan is two swaps in the same pool: one now, one after the open. Fade a rich pool = sell tokens now and buy back after the open; fade a cheap pool = buy now and sell after. Ride does the reverse. The entry price is the live quote at your size; the exit is charged the live quote cost for the same size. Three opens are shown: at the last close, at the perp mark, and a stress case (for a fade, the open lands twice as far from the close as the pool; for a ride, it lands as far on the other side). These are arithmetic, not limits: an open can land anywhere.</p>
+
+        <h2 id="history">History</h2>
+        <p>A collector stores one snapshot every 5 minutes (pool mid, close, perp mark, gap) in <code>data/snapshots.jsonl</code>. At the first 5 minute tick at least 10 minutes after each open, it takes the last snapshot from the hour before the open and the first Chainlink round at or after 09:30 New York (the open print), and scores it:</p>
+        <pre>captured = (open - close) / (pool_pre_open - close)
+closed   : captured &lt; 0.5     (the open sided with the close)
+ran      : captured &gt;= 0.5    (the open went at least half way to the pool, or past it)
+flat     : |pre-open gap| &lt; 10 bps</pre>
+        <p>Counts start the day the collector started. The history page says how many sessions are scored; with few sessions the counts mean little.</p>
+
+        <h2 id="api">API</h2>
+        <table>
+          <thead><tr><th>Path</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/board</code></td><td>Every stock row, market state, source ages</td></tr>
+            <tr><td><code>/api/gaps</code></td><td>Top gaps now, with a one-line text per gap for a bot to post</td></tr>
+            <tr><td><code>/api/plan?sym=NVDA&amp;side=fade&amp;usd=1000</code></td><td>A plan with live entry and exit quotes</td></tr>
+            <tr><td><code>/api/history</code></td><td>Collector summary, scored opens, recent snapshots</td></tr>
+            <tr><td><code>/api/spark</code></td><td>Each pool mid since the last close, from the 5 minute snapshots plus the live read (the board sparklines)</td></tr>
+            <tr><td><code>/api/chart</code></td><td>72 h of 15 minute perp candles for the top gap and its close</td></tr>
+            <tr><td><code>/api/status</code></td><td>Each source, last update, last error, RPC state</td></tr>
+            <tr><td><code>/feed</code></td><td>Top gaps now as a plain HTML page</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>Pools can be thin. A wide gap in a thin pool usually means nobody has traded it, not that the stock will move.</li>
+          <li>The close is the Chainlink feed value at the close, which tracks the exchange price within the feed's update rules; it can differ from the official closing auction print by a few bps.</li>
+          <li>Quotes are computed from ticks within about ±4 bitmap words of the price. A swap large enough to leave that range is reported as not fillable.</li>
+          <li>History is only as long as the collector has run. No numbers are back-filled.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</main>

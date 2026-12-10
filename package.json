@@ -1,0 +1,28 @@
+{
+  "name": "jatte",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node --test test/",
+    "build": "node scripts/build-web.mjs",
+    "discover": "node scripts/discover-pools.mjs",
+    "verify-sources": "node scripts/verify-sources.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.2",
+    "gsap": "^3.12.5",
+    "lenis": "^1.3.27",
+    "lighthouse": "^13.8.0",
+    "playwright-core": "^1.65.2",
+    "three": "^0.170.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@phosphor-icons/core": "^2.1.1"
+  }
+}
