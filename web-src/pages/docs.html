@@ -9,7 +9,7 @@
       <p>Everything on the site is computed from three public sources and one calendar. This page lists each one, the exact definitions, and the JSON you can read yourself.</p>
     </header>
     <div class="doc">
-      <nav aria-label="On this page"><a href="#sources">Sources</a><a href="#pool">Pool price</a><a href="#close">Last close</a><a href="#perp">Perp mark</a><a href="#gap">The gap</a><a href="#session">Sessions</a><a href="#planner">Planner</a><a href="#history">History</a><a href="#api">API</a><a href="#limits">Limits</a></nav>
+      <nav aria-label="On this page"><a href="#sources">Sources</a><a href="#pool">Pool price</a><a href="#close">Last close</a><a href="#perp">Perp mark</a><a href="#gap">The gap</a><a href="#session">Sessions</a><a href="#planner">Planner</a><a href="#history">History</a><a href="#api">API</a><a href="#limits">Limits</a><a href="#source">Source</a></nav>
       <article>
         <h2 id="sources">Sources</h2>
         <table>
@@ -49,12 +49,12 @@ pool_vs_perp = (pool_mid / perp_mark - 1) * 10000</pre>
         <p>A plan is two swaps in the same pool: one now, one after the open. Fade a rich pool = sell tokens now and buy back after the open; fade a cheap pool = buy now and sell after. Ride does the reverse. The entry price is the live quote at your size; the exit is charged the live quote cost for the same size. Three opens are shown: at the last close, at the perp mark, and a stress case (for a fade, the open lands twice as far from the close as the pool; for a ride, it lands as far on the other side). These are arithmetic, not limits: an open can land anywhere.</p>
 
         <h2 id="history">History</h2>
-        <p>A collector stores one snapshot every 5 minutes (pool mid, close, perp mark, gap) in <code>data/snapshots.jsonl</code>. At the first 5 minute tick at least 10 minutes after each open, it takes the last snapshot from the hour before the open and the first Chainlink round at or after 09:30 New York (the open print), and scores it:</p>
+        <p>A collector stores one snapshot every 5 minutes (pool mid, close, perp mark, gap) in <code>snapshots.jsonl</code> in its data folder. At the first 5 minute tick at least 10 minutes after each open, it takes the last snapshot from the hour before the open and the first Chainlink round at or after 09:30 New York (the open print), and scores it:</p>
         <pre>captured = (open - close) / (pool_pre_open - close)
 closed   : captured &lt; 0.5     (the open sided with the close)
 ran      : captured &gt;= 0.5    (the open went at least half way to the pool, or past it)
 flat     : |pre-open gap| &lt; 10 bps</pre>
-        <p>Counts start the day the collector started. The history page says how many sessions are scored; with few sessions the counts mean little.</p>
+        <p>Counts start the day the collector started (10 Dec 2026, 00:22 UTC). The history page says how many sessions are scored; with few sessions the counts mean little.</p>
 
         <h2 id="api">API</h2>
         <table>
@@ -65,6 +65,7 @@ flat     : |pre-open gap| &lt; 10 bps</pre>
             <tr><td><code>/api/plan?sym=NVDA&amp;side=fade&amp;usd=1000</code></td><td>A plan with live entry and exit quotes</td></tr>
             <tr><td><code>/api/history</code></td><td>Collector summary, scored opens, recent snapshots</td></tr>
             <tr><td><code>/api/spark</code></td><td>Each pool mid since the last close, from the 5 minute snapshots plus the live read (the board sparklines)</td></tr>
+            <tr><td><code>/api/kpi</code></td><td>The four desk KPIs now and over the last 288 snapshots (widest above and below the close, median gap, USDG in the pools)</td></tr>
             <tr><td><code>/api/chart</code></td><td>72 h of 15 minute perp candles for the top gap and its close</td></tr>
             <tr><td><code>/api/status</code></td><td>Each source, last update, last error, RPC state</td></tr>
             <tr><td><code>/feed</code></td><td>Top gaps now as a plain HTML page</td></tr>
@@ -78,6 +79,9 @@ flat     : |pre-open gap| &lt; 10 bps</pre>
           <li>Quotes are computed from ticks within about ±4 bitmap words of the price. A swap large enough to leave that range is reported as not fillable.</li>
           <li>History is only as long as the collector has run. No numbers are back-filled.</li>
         </ul>
+
+        <h2 id="source">Source code</h2>
+        <p>The server, the pool math, the gap rules and this site are open source under MIT: <a href="https://github.com/jattexyz/jatte" target="_blank" rel="noopener">github.com/jattexyz/jatte</a>. <code>npm ci</code>, <code>npm test</code>, <code>npm run build</code>, <code>npm start</code> runs the same desk on your machine from the same public sources.</p>
       </article>
     </div>
   </div>

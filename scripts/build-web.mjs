@@ -7,7 +7,15 @@ import * as esbuild from "esbuild";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = path.join(ROOT, "web-src"), OUT = path.join(ROOT, "web");
-const brand = JSON.parse(fs.readFileSync(path.join(ROOT, "brand.json"), "utf8"));
+// brand.json is optional: a fresh clone of the public repo builds with these defaults (the same public values)
+const BRAND_DEFAULTS = {
+  name: "Jatte", ticker: "JATTE", domain: "jatte.xyz", x: "jattexyz", ca: "", github: "https://github.com/jattexyz/jatte",
+  one_liner: "A live desk for the weekend and after-hours gap of Robinhood stock tokens: pool price vs last close vs perp mark, with the history of how each gap closed.",
+};
+const brandFile = path.join(ROOT, "brand.json");
+const brand = { ...BRAND_DEFAULTS, ...(fs.existsSync(brandFile) ? JSON.parse(fs.readFileSync(brandFile, "utf8")) : {}) };
+const SITE = `https://${brand.domain}`;
+const GH_ICON = `<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>`;
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, "fonts"), { recursive: true });
 
@@ -48,6 +56,7 @@ const nav = (cur) => `<header class="nav" data-nav><div class="wrap">
   <a class="logo" href="/" aria-label="Jatte home">${mark()}<span>Jatte</span><small>$${brand.ticker}</small></a>
   <nav class="nav-links" aria-label="Main">${[["/app", "Board"], ["/history", "History"], ["/docs", "Docs"], ["/status", "Status"]].map(([h, t]) => `<a href="${h}"${cur === h ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
   <div class="nav-end">
+    <a class="nav-x" href="${brand.github}" target="_blank" rel="noopener" aria-label="Jatte source code on GitHub">${GH_ICON}</a>
     <a class="nav-x" href="https://x.com/${brand.x}" target="_blank" rel="noopener" aria-label="Jatte on X">${X_ICON}</a>
     <button class="ca" type="button" data-ca ${brand.ca ? "" : "disabled"} aria-label="${brand.ca ? "Copy contract address" : "Contract address not published yet"}">${brand.ca ? `CA ${brand.ca.slice(0, 6)}…${brand.ca.slice(-4)} <span>copy</span>` : "CA soon"}</button>
     <a class="btn btn-sm buy" data-buy href="${brand.ca ? "#" : "/docs"}" ${brand.ca ? "" : 'aria-disabled="true" title="Buy link goes live with the contract address"'}>Buy $${brand.ticker}</a>
@@ -79,14 +88,14 @@ const topbar = (title) => `<header class="top" data-top>
   <ul class="pal-list" role="listbox" aria-label="Stocks" data-pal-list></ul>
   <p class="pal-foot">Enter opens the stock on the board. Esc closes.</p>
 </dialog>`;
-const shellFoot = `<footer class="shell-foot"><p>Jatte reads public data and never holds funds. Every time is UTC. Pools can be thin and gaps can run; <a href="/history">the history</a> shows how often. <a href="/api/gaps">/api/gaps</a> <a href="/feed">/feed</a> <a href="https://x.com/${brand.x}" target="_blank" rel="noopener">X @${brand.x}</a></p></footer>`;
+const shellFoot = `<footer class="shell-foot"><p>Jatte reads public data and never holds funds. Every time is UTC. Pools can be thin and gaps can run; <a href="/history">the history</a> shows how often. <a href="/api/gaps">/api/gaps</a> <a href="/feed">/feed</a> <a href="${brand.github}" target="_blank" rel="noopener">Source (MIT)</a> <a href="https://x.com/${brand.x}" target="_blank" rel="noopener">X @${brand.x}</a></p></footer>`;
 
 const footer = `<footer class="foot"><div class="wrap">
   <p class="foot-line">Next <em>bell</em> in <span data-next-in>-</span>.</p>
   <div class="foot-grid">
     <div><b>Jatte</b><p>${brand.one_liner}</p></div>
     <div><b>Product</b><a href="/app">Gap Board</a><a href="/app#NVDA">Planner</a><a href="/history">History</a><a href="/feed">Feed</a></div>
-    <div><b>Data</b><a href="/status">Status</a><a href="/docs">Docs</a><a href="/api/gaps">/api/gaps</a><a href="/docs#limits">Limits</a></div>
+    <div><b>Data</b><a href="/status">Status</a><a href="/docs">Docs</a><a href="/api/gaps">/api/gaps</a><a href="/docs#limits">Limits</a><a href="${brand.github}" target="_blank" rel="noopener">Source code (MIT)</a></div>
     <div><b>$${brand.ticker}</b><a href="https://x.com/${brand.x}" target="_blank" rel="noopener">X @${brand.x}</a><span class="note" data-ca-text>${brand.ca || "CA soon"}</span></div>
   </div>
   <p class="foot-small">Jatte reads public data and never holds funds. Every time on this site is UTC. Pools can be thin and gaps can run; the history page shows how often.</p>
@@ -129,11 +138,20 @@ for (const f of fs.readdirSync(pagesDir)) {
 <title>${meta.title}</title>
 <meta name="description" content="${meta.desc}">
 <meta name="theme-color" content="#f1efe6">
+${f === "404.html" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}${cur === "/" ? "/" : cur}">`}
+<meta property="og:site_name" content="${brand.name}">
 <meta property="og:title" content="${meta.title}">
 <meta property="og:description" content="${meta.desc}">
-<meta property="og:image" content="/img/og.jpg">
+${f === "404.html" ? "" : `<meta property="og:url" content="${SITE}${cur === "/" ? "/" : cur}">\n`}<meta property="og:image" content="${SITE}/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${brand.name}: the market closes. The token doesn't.">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@${brand.x}">
+<meta name="twitter:title" content="${meta.title}">
+<meta name="twitter:description" content="${meta.desc}">
+<meta name="twitter:image" content="${SITE}/img/og.jpg">
 ${ICONS}
 <link rel="preload" href="/fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
@@ -156,6 +174,7 @@ ${footer}`}
 `;
   fs.writeFileSync(path.join(OUT, f), html);
 }
-fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nAllow: /\n");
+fs.writeFileSync(path.join(OUT, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /rpc\n\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${["/", "/app", "/history", "/docs", "/status", "/feed"].map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
 const sizes = Object.entries(js.metafile.outputs).map(([k, v]) => `${path.basename(k)} ${(v.bytes / 1024).toFixed(1)} KB`).join(", ");
 console.log("built web/:", fs.readdirSync(OUT).join(" "), "\njs:", sizes, "\ncss:", cssFile);
